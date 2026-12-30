@@ -15,7 +15,7 @@ import (
 
 func main() {
 	params := url.Values{}
-	params.Set("query", "https://www.scmp.com/news/china/military/article/3377027/chinas-upgraded-df-17-missiles-could-reduce-us-bases-japan-ashes-report-says")
+	params.Set("query", "https://www.scmp.com/news/china/diplomacy/article/3379571/chinas-military-condemns-naked-imperial-ambitions-after-us-strikes-cuba")
 
 	req, _ := http.NewRequest("GET", "https://api.piloterr.com/v2/scmp/article?"+params.Encode(), nil)
 	req.Header.Set("x-api-key", os.Getenv("PILOTERR_API_KEY"))

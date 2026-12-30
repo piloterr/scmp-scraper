@@ -5,4 +5,4 @@ set -euo pipefail
 
 curl -sS --fail-with-body -G "https://api.piloterr.com/v2/scmp/article" \
   -H "x-api-key: ${PILOTERR_API_KEY}" \
-  --data-urlencode query=https://www.scmp.com/news/china/military/article/3377027/chinas-upgraded-df-17-missiles-could-reduce-us-bases-japan-ashes-report-says
+  --data-urlencode query=https://www.scmp.com/news/china/diplomacy/article/3379571/chinas-military-condemns-naked-imperial-ambitions-after-us-strikes-cuba

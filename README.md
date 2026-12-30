@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="South China Morning Post Scraper API by Piloterr – scrape South China Morning Post data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=scmp-scraper"><img src="images/banner.png" alt="South China Morning Post Scraper API by Piloterr – scrape South China Morning Post data as JSON" width="100%"></a>
 </p>
 
 # South China Morning Post Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=scmp-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr South China Morning Post Scraper API** lets you extract public data from South China Morning Post as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **South China Morning Post Article API** — Read one South China Morning Post story: headline, byline, timestamps, and paragraphs.
-- **South China Morning Post Search API** — List South China Morning Post stories from the front page, a section URL, or a keyword.
+- **South China Morning Post Article API** — Get the headline, byline, dates, section, image and body text of a South China Morning Post story from its URL, for monitoring or text analysis.
+- **South China Morning Post Search API** — List South China Morning Post headlines from the front page or a section URL, or filter the front page by keyword, to monitor China and Asia news.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [South China Morning Post Article API](#south-china-morning-post-article-api) | `/v2/scmp/article` | 100 | Read one South China Morning Post story |
-| [South China Morning Post Search API](#south-china-morning-post-search-api) | `/v2/scmp/search` | 100 | List South China Morning Post stories from the front page, a section URL, or a keyword. |
+| [South China Morning Post Article API](#south-china-morning-post-article-api) | `/v2/scmp/article` | 100 | Get the headline, byline, dates, section, image and body text of a South China Morning Post story from its URL, for monitoring or text analysis. |
+| [South China Morning Post Search API](#south-china-morning-post-search-api) | `/v2/scmp/search` | 100 | List South China Morning Post headlines from the front page or a section URL, or filter the front page by keyword, to monitor China and Asia news. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=scmp-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## South China Morning Post Article API
 
-Read one South China Morning Post story: headline, byline, timestamps, and paragraphs.
+Get the headline, byline, dates, section, image and body text of a South China Morning Post story from its URL, for monitoring or text analysis.
 
 `GET | POST https://api.piloterr.com/v2/scmp/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one South China Morning Post story: headline, byline, timestamps, and parag
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | South China Morning Post article URL from search. |
+| `query` | string | ✅ | Full URL of a story on scmp.com, or its path starting with a slash, such as a url value returned by South China Morning Post Search. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/scmp/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.scmp.com/news/china/military/article/3377027/chinas-upgraded-df-17-missiles-could-reduce-us-bases-japan-ashes-report-says",
+        "query": "https://www.scmp.com/news/china/diplomacy/article/3379571/chinas-military-condemns-naked-imperial-ambitions-after-us-strikes-cuba",
     },
     timeout=120,
 )
@@ -88,12 +88,13 @@ type SouthChinaMorningPostArticle = {
   section?: string;
   image_url?: string;
   paragraphs?: string[];
+  updated_at?: string;
   description?: string;
   published_at?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.scmp.com/news/china/military/article/3377027/chinas-upgraded-df-17-missiles-could-reduce-us-bases-japan-ashes-report-says",
+  "query": "https://www.scmp.com/news/china/diplomacy/article/3379571/chinas-military-condemns-naked-imperial-ambitions-after-us-strikes-cuba",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/scmp/article?${params}`, {
@@ -114,7 +115,7 @@ POST https://api.piloterr.com/v2/scmp/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.scmp.com/news/china/military/article/3377027/chinas-upgraded-df-17-missiles-could-reduce-us-bases-japan-ashes-report-says"}
+{"query": "https://www.scmp.com/news/china/diplomacy/article/3379571/chinas-military-condemns-naked-imperial-ambitions-after-us-strikes-cuba"}
 ```
 </details>
 
@@ -124,19 +125,20 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://www.scmp.com/news/china/military/article/3377027/chinas-upgraded-df-17-missiles-could-reduce-us-bases-japan-ashes-report-says",
-  "title": "China’s upgraded DF-17 missiles could reduce US bases in Japan ‘to ashes’, report says",
+  "url": "https://www.scmp.com/news/china/diplomacy/article/3379571/chinas-military-condemns-naked-imperial-ambitions-after-us-strikes-cuba",
+  "title": "China condemns US strikes on Cuba as military hits out at ‘naked imperial ambitions’",
   "authors": [
     "example"
   ],
-  "section": "Military",
-  "image_url": "https://cdn.i-scmp.com/sites/default/files/d8/images/canvas/2026/12/06/81832b96-caba-4d7b-b745-9dca929f4e85_96b68b39.jpg",
+  "section": "Diplomacy",
+  "image_url": "https://cdn.i-scmp.com/sites/default/files/d8/images/canvas/2026/12/28/7187bc5b-2d76-469b-9514-666afb57bc9c_afcee4e1.jpg",
   "paragraphs": [
-    "Beijing’s recently upgraded Dongfeng-17 (DF-17) hypersonic missile could easily reduce the missile defence networks of the United States …",
-    "However, its prohibitive cost will limit large-scale deployments and Beijing must pair it with low-cost munitions to sustain high-intensi…"
+    "Beijing has strongly condemned the latest US military strike on Cuba, calling it a threat to peace and security in Latin America, while C…",
+    "US President Donald Trump said the US had destroyed a military facility and shipyard in the Port of Havana, where Cuba has been “building…"
   ],
-  "description": "Chinese military journal says US systems cannot stop the hypersonic weapons, but cheaper weapons are needed to finish off the job.",
-  "published_at": "2026-12-06T22:00:10+08:00"
+  "updated_at": "2026-12-28T23:22:14+08:00",
+  "description": "Beijing says Donald Trump’s order to attack Port of Havana was a serious violation of international law that threatened peace and security.",
+  "published_at": "2026-12-28T18:47:43+08:00"
 }
 ```
 
@@ -144,18 +146,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `authors` | string[] |  |
-| `section` | string |  |
-| `image_url` | string |  |
-| `paragraphs` | string[] |  |
-| `description` | string |  |
-| `published_at` | string |  |
+| `url` | string | URL of the article. |
+| `title` | string | Headline of the article. |
+| `authors` | string[] | Names of the authors, when the page credits them. |
+| `section` | string | Section of the newspaper, such as Diplomacy or Tech War. |
+| `image_url` | string | URL of the main image. |
+| `paragraphs` | string[] | Body text in reading order, one string per paragraph. |
+| `updated_at` | string | Date and time of the last update, ISO 8601. |
+| `description` | string | Short summary published with the article. |
+| `published_at` | string | Publication date and time, ISO 8601. |
 
 ## South China Morning Post Search API
 
-List South China Morning Post stories from the front page, a section URL, or a keyword.
+List South China Morning Post headlines from the front page or a section URL, or filter the front page by keyword, to monitor China and Asia news.
 
 `GET | POST https://api.piloterr.com/v2/scmp/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -163,8 +166,8 @@ List South China Morning Post stories from the front page, a section URL, or a k
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a South China Morning Post URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | Empty for the front page, a scmp.com URL such as a section page, or keywords that filter the front page headlines. |
+| `page` | number | — | Slice of the list, 20 stories per page, starting at 1. |
 
 ### Python example
 
@@ -177,7 +180,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/scmp/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.scmp.com",
+        "query": "https://www.scmp.com/tech",
     },
     timeout=120,
 )
@@ -194,7 +197,6 @@ type SouthChinaMorningPostSearch = {
   results?: {
     url?: string;
     title?: string;
-    image_url?: string;
   }[];
   pagination?: {
     next?: unknown;
@@ -206,7 +208,7 @@ type SouthChinaMorningPostSearch = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.scmp.com",
+  "query": "https://www.scmp.com/tech",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/scmp/search?${params}`, {
@@ -227,7 +229,7 @@ POST https://api.piloterr.com/v2/scmp/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.scmp.com"}
+{"query": "https://www.scmp.com/tech"}
 ```
 </details>
 
@@ -239,9 +241,12 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://www.scmp.com/news/china/military/article/3377027/chinas-upgraded-df-17-missiles-could-reduce-us-bases-japan-ashes-report-says",
-      "title": "China’s DF-17 missiles could reduce US bases in Japan ‘to ashes’, report says",
-      "image_url": "https://cdn.i-scmp.com/sites/default/files/d8/images/canvas/2026/12/06/81832b96-caba-4d7b-b745-9dca929f4e85_96b68b39.jpg"
+      "url": "https://www.scmp.com/news/china/diplomacy/article/3379571/chinas-military-condemns-naked-imperial-ambitions-after-us-strikes-cuba",
+      "title": "China condemns US strikes on Cuba as military hits out at ‘naked’ imperialism"
+    },
+    {
+      "url": "https://www.scmp.com/tech/tech-war/article/3379576/inside-new-us-chip-bill-what-it-targets-how-china-might-retaliate-and-whats-next",
+      "title": "Inside the US chip bill: what it targets, how China may hit back and what’s next"
     }
   ],
   "pagination": {
@@ -249,7 +254,7 @@ Example response from the API reference, abridged — real values depend on the 
     "page": 1,
     "per_page": 20,
     "total_pages": 2,
-    "total_results": 26
+    "total_results": 25
   }
 }
 ```
@@ -258,11 +263,10 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Stories found: title (headline), url (article address) and image_url (card image, when the card has one). |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `results[].image_url` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page (page returned), per_page (stories in this page), total_results (stories found on the page read), total_pages (pages of 20) and next (null). |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -296,7 +300,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — South China Morning Post plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — South China Morning Post plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=scmp-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -312,11 +316,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/scmp/article` **100**, `/v2/scmp/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/scmp/article` **100**, `/v2/scmp/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=scmp-scraper) for plans.
 
 ### What data does the South China Morning Post API return?
 
-Each endpoint returns structured JSON: **South China Morning Post Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **South China Morning Post Search** — `results[]`, `results[].url`, `results[].title`, `results[].image_url`, `pagination`, `pagination.next`.
+Each endpoint returns structured JSON: **South China Morning Post Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **South China Morning Post Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
 
 ### How do I paginate South China Morning Post results?
 
@@ -355,20 +359,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=scmp-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=scmp-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=scmp-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=scmp-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>South China Morning Post is a trademark of its respective owner. This repository is not affiliated with or endorsed by South China Morning Post. Examples are released under the MIT license.</sub>

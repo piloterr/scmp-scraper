@@ -3,7 +3,7 @@
 // Usage: PILOTERR_API_KEY=your-key php search.php
 
 $params = http_build_query([
-    'query' => 'https://www.scmp.com',
+    'query' => 'https://www.scmp.com/tech',
 ]);
 
 $ch = curl_init('https://api.piloterr.com/v2/scmp/search?' . $params);
